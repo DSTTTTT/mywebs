@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Cyber Search</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+body{
+min-height:100vh;
+color:#fff;
+overflow-x:hidden;
+background:transparent;
+}
+
+/* =========================
+   🟥 MATRIX LAYER (behind UI)
+========================= */
+#matrix{
+position:fixed;
+inset:0;
+z-index:-3;
+background:#000;
+}
+
+body{
+min-height:100vh;
+color:#fff;
+overflow-x:hidden;
+background:#000;
+}
+/* =========================
+   🌫️ GLASS CYBER OVERLAY
+========================= */
+body::before{
+content:"";
+position:fixed;
+inset:0;
+background:
+radial-gradient(circle at 20% 20%,rgba(255,0,60,0.18),transparent 40%),
+radial-gradient(circle at 80% 30%,rgba(0,122,255,0.15),transparent 45%),
+radial-gradient(circle at 50% 80%,rgba(0,255,157,0.12),transparent 50%);
+filter:blur(60px);
+z-index:-2;
+animation:bgFloat 10s ease-in-out infinite alternate;
+}
+
+@keyframes bgFloat{
+0%{transform:scale(1);}
+100%{transform:scale(1.15) rotate(2deg);}
+}
+
+/* soft grid */
+body::after{
+content:"";
+position:fixed;
+inset:0;
+background-image:
+linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),
+linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px);
+background-size:70px 70px;
+opacity:0.12;
+z-index:-1;
+}
+
+/* =========================
+   📦 CONTAINER
+========================= */
+.container{
+width:95%;
+max-width:1000px;
+margin:auto;
+padding:30px 10px;
+position:relative;
+z-index:2;
+}
+
+/* =========================
+   🔥 LOGO (Hacker glow)
+========================= */
+.logo{
+text-align:center;
+font-size:36px;
+font-weight:700;
+letter-spacing:2px;
+color:#ff0033;
+
+text-shadow:
+0 0 10px rgba(255,0,51,0.6),
+0 0 25px rgba(255,0,51,0.4);
+
+animation:glitchPulse 3s infinite;
+}
+
+@keyframes glitchPulse{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.05);}
+}
+
+/* =========================
+   🧊 GLASS SEARCH BOX
+========================= */
+.search-box{
+display:flex;
+gap:10px;
+align-items:center;
+
+margin:25px auto;
+max-width:700px;
+padding:12px;
+
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(25px);
+-webkit-backdrop-filter:blur(25px);
+
+border:1px solid rgba(255,0,60,0.25);
+border-radius:18px;
+
+box-shadow:
+0 10px 40px rgba(0,0,0,0.4),
+inset 0 1px 0 rgba(255,255,255,0.08);
+
+animation:floatBox 4s ease-in-out infinite;
+}
+
+@keyframes floatBox{
+0%,100%{transform:translateY(0);}
+50%{transform:translateY(-4px);}
+}
+
+.search-box input{
+flex:1;
+padding:14px;
+border:none;
+outline:none;
+background:transparent;
+color:#fff;
+font-size:15px;
+}
+
+.search-box button{
+padding:12px 18px;
+border:none;
+border-radius:14px;
+cursor:pointer;
+
+background:linear-gradient(135deg,#ff0033,#ff2d55);
+color:#fff;
+font-weight:600;
+
+transition:0.25s;
+}
+
+.search-box button:hover{
+transform:scale(1.08);
+box-shadow:0 0 25px rgba(255,0,60,0.6);
+}
+
+/* =========================
+   📊 INFO
+========================= */
+.info{
+text-align:center;
+margin:10px 0;
+font-size:14px;
+color:rgba(255,255,255,0.6);
+}
+
+/* =========================
+   ⏳ LOADING
+========================= */
+.loading{
+display:none;
+text-align:center;
+margin:30px;
+color:#ff0033;
+font-size:16px;
+animation:pulse 1.2s infinite;
+}
+
+@keyframes pulse{
+50%{opacity:0.3;}
+}
+
+/* =========================
+   🧊 GLASS CARDS
+========================= */
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+gap:15px;
+margin-top:20px;
+}
+
+.card{
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(25px);
+-webkit-backdrop-filter:blur(25px);
+
+border:1px solid rgba(255,0,60,0.2);
+border-radius:18px;
+
+padding:16px;
+
+box-shadow:
+0 10px 30px rgba(0,0,0,0.35),
+inset 0 1px 0 rgba(255,255,255,0.06);
+
+transition:0.3s;
+position:relative;
+overflow:hidden;
+}
+
+/* shine effect */
+.card::before{
+content:"";
+position:absolute;
+top:0;
+left:-100%;
+width:100%;
+height:100%;
+background:linear-gradient(90deg,transparent,rgba(255,0,60,0.15),transparent);
+transition:0.6s;
+}
+
+.card:hover::before{
+left:100%;
+}
+
+.card:hover{
+transform:translateY(-8px);
+box-shadow:0 15px 40px rgba(0,0,0,0.5);
+border-color:#ff0033;
+}
+
+/* =========================
+   📝 TEXT
+========================= */
+.title{
+font-size:15px;
+font-weight:600;
+color:#ff0033;
+margin-bottom:10px;
+word-break:break-word;
+}
+
+.link{
+font-size:12px;
+color:rgba(255,255,255,0.6);
+word-break:break-all;
+margin-bottom:12px;
+}
+
+/* =========================
+   🔘 BUTTONS
+========================= */
+.btns{
+display:flex;
+gap:10px;
+}
+
+.copy,.open{
+flex:1;
+padding:10px;
+border:none;
+border-radius:12px;
+cursor:pointer;
+font-size:13px;
+font-weight:600;
+transition:0.2s;
+}
+
+.copy{
+background:#ff0033;
+color:#fff;
+}
+
+.open{
+background:#ff2d55;
+color:#fff;
+}
+
+.copy:hover,.open:hover{
+transform:scale(1.05);
+}
+
+/* =========================
+   📱 MOBILE
+========================= */
+@media(max-width:600px){
+
+.logo{
+font-size:26px;
+}
+
+.search-box{
+flex-direction:column;
+}
+
+.search-box button{
+width:100%;
+}
+
+.btns{
+flex-direction:column;
+}
+}
+
+/* scrollbar */
+::-webkit-scrollbar{
+width:6px;
+}
+
+::-webkit-scrollbar-thumb{
+background:#ff0033;
+border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+<canvas id="matrix"></canvas>
+<div class="container">
+
+<div class="logo">
+ONION SEARCH
+</div>
+
+<div class="search-box">
+<input id="search" placeholder="Search...">
+<button onclick="searchData()">SEARCH</button>
+</div>
+
+<div class="info" id="info"></div>
+
+<div class="loading" id="loading">
+Searching...
+</div>
+
+<div class="grid" id="results"></div>
+
+<footer>
+© powered by Raw Cyber Mission @rawcyber
+</footer>
+
+</div>
+
+<script>
+
+const results=document.getElementById("results");
+const loading=document.getElementById("loading");
+const info=document.getElementById("info");
+
+document.getElementById("search").addEventListener("keypress",function(e){
+if(e.key==="Enter"){
+searchData();
+}
+});
+
+async function searchData(){
+
+let keyword=document.getElementById("search").value.trim();
+
+if(keyword==""){
+alert("Enter search keyword");
+return;
+}
+
+keyword=keyword.replace(/\s+/g,"+");
+
+loading.style.display="block";
+results.innerHTML="";
+info.innerHTML="";
+
+try{
+
+const res=await fetch("https://darkweb.lmnx9.workers.dev/?search="+keyword);
+
+const data=await res.json();
+
+loading.style.display="none";
+
+if(!data.success){
+
+results.innerHTML='<div class="empty">No Result</div>';
+return;
+
+}
+
+info.innerHTML="Results : "+data.lmnxdata.length;
+
+let html="";
+
+data.lmnxdata.forEach(item=>{
+
+html+=`
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ@#$%^&*";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+
+const drops = [];
+
+for (let x = 0; x < columns; x++) {
+drops[x] = 1;
+}
+
+function drawMatrix() {
+ctx.fillStyle = "rgba(0, 0, 0, 0.08)";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+/* RED hacker glow */
+ctx.fillStyle = "#ff0033";
+ctx.font = fontSize + "px monospace";
+
+for (let i = 0; i < drops.length; i++) {
+const text = letters[Math.floor(Math.random() * letters.length)];
+
+ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+drops[i] = 0;
+}
+
+drops[i]++;
+}
+}
+
+setInterval(drawMatrix, 35);
+
+/* responsive */
+window.addEventListener("resize", () => {
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+});
+
+<div class="card">
+
+<div class="title">
+${escapeHtml(item.title||"Untitled")}
+</div>
+
+<div class="link">
+${escapeHtml(item.url)}
+</div>
+
+<div class="btns">
+
+<button class="copy"
+onclick="copyLink('${item.url.replace(/'/g,"\\'")}')">
+Copy
+</button>
+
+<button class="open"
+onclick="window.open('${item.url}','_blank')">
+Open
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+results.innerHTML=html;
+
+}catch(e){
+
+loading.style.display="none";
+
+results.innerHTML='<div class="empty">API Error</div>';
+
+}
+
+}
+
+function copyLink(link){
+
+navigator.clipboard.writeText(link);
+
+event.target.innerText="Copied ✓";
+
+setTimeout(()=>{
+event.target.innerText="Copy";
+},1500);
+
+}
+
+function escapeHtml(text){
+
+return text
+.replace(/&/g,"&amp;")
+.replace(/</g,"&lt;")
+.replace(/>/g,"&gt;")
+.replace(/"/g,"&quot;")
+.replace(/'/g,"&#039;");
+
+}
+
+</script>
+
+</body>
+</html>
